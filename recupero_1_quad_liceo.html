@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recupero Debito Matematica - 1AA</title>
+
+<!-- MathJax Configuration -->
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+
+<style>
+/* ===== RESET E BASE ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #e8f0fe 0%, #f5f0ff 100%);
+  color: #2d3436;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+  color: white;
+  text-align: center;
+  padding: 25px 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.header h1 { font-size: 1.8em; margin-bottom: 5px; }
+.header h2 { font-size: 1.1em; font-weight: 300; opacity: 0.9; }
+.header .subtitle { font-size: 0.95em; margin-top: 8px; opacity: 0.8; }
+
+/* ===== TABS ===== */
+.tab-container {
+  display: flex;
+  justify-content: center;
+  background: #2c3e50;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+.tab-btn {
+  padding: 14px 28px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 1em;
+  font-weight: 600;
+  transition: all 0.3s;
+  border-bottom: 3px solid transparent;
+}
+.tab-btn:hover { color: white; background: rgba(255,255,255,0.1); }
+.tab-btn.active {
+  color: #fff;
+  border-bottom: 3px solid #f39c12;
+  background: rgba(255,255,255,0.1);
+}
+
+.tab-content { display: none; padding: 20px; max-width: 1100px; margin: 0 auto; }
+.tab-content.active { display: block; }
+
+/* ===== ESERCIZIO CARD ===== */
+.exercise-card {
+  background: white;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+  border-left: 5px solid #3498db;
+  transition: transform 0.2s;
+}
+.exercise-card:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(0,0,0,0.12); }
+
+.exercise-header {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.exercise-number {
+  font-weight: 800;
+  font-size: 1.15em;
+  color: #2c3e50;
+}
+.exercise-topic {
+  background: #3498db;
+  color: white;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+.exercise-body { padding: 22px; }
+.exercise-text {
+  background: #f8f9fa;
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #e9ecef;
+  font-size: 1.05em;
+}
+
+/* ===== PULSANTI ===== */
+.btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+
+.btn-solution, .btn-theory {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.92em;
+  font-weight: 600;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-solution {
+  background: linear-gradient(135deg, #27ae60, #2ecc71);
+  color: white;
+}
+.btn-solution:hover { background: linear-gradient(135deg, #219a52, #27ae60); transform: scale(1.03); }
+
+.btn-theory {
+  background: linear-gradient(135deg, #8e44ad, #9b59b6);
+  color: white;
+}
+.btn-theory:hover { background: linear-gradient(135deg, #7d3c98, #8e44ad); transform: scale(1.03); }
+
+/* ===== PANNELLI A SCOMPARSA ===== */
+.solution-panel, .theory-panel {
+  display: none;
+  margin-top: 15px;
+  padding: 20px;
+  border-radius: 12px;
+  animation: fadeIn 0.4s ease;
+  overflow-x: auto;
+}
+.solution-panel {
+  background: linear-gradient(135deg, #eafaf1, #d5f5e3);
+  border: 1px solid #a9dfbf;
+}
+.theory-panel {
+  background: linear-gradient(135deg, #f4ecf7, #e8daef);
+  border: 1px solid #d2b4de;
+}
+.solution-panel.show, .theory-panel.show { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+.step {
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 8px;
+  border-left: 4px solid #27ae60;
+}
+.step-title {
+  font-weight: 700;
+  color: #27ae60;
+  margin-bottom: 4px;
+}
+.step-explain { color: #555; font-size: 0.95em; }
+
+.theory-section {
+  margin: 12px 0;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 8px;
+  border-left: 4px solid #8e44ad;
+}
+.theory-title {
+  font-weight: 700;
+  color: #8e44ad;
+  margin-bottom: 6px;
+  font-size: 1.05em;
+}
+
+.result-box {
+  background: linear-gradient(135deg, #fef9e7, #fdebd0);
+  border: 2px solid #f39c12;
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-size: 1.1em;
+}
+
+.error-box {
+  background: #fdedec;
+  border: 1px solid #e74c3c;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 10px;
+}
+.error-box strong { color: #e74c3c; }
+
+/* ===== SCHEMA TEORIA (Tab 2) ===== */
+.theory-card {
+  background: white;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+  border-left: 5px solid #8e44ad;
+}
+.theory-card-header {
+  background: linear-gradient(135deg, #8e44ad, #9b59b6);
+  color: white;
+  padding: 16px 22px;
+  font-weight: 700;
+  font-size: 1.15em;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.theory-card-header:hover { opacity: 0.9; }
+.theory-card-body {
+  padding: 22px;
+  display: none;
+}
+.theory-card-body.show { display: block; }
+
+.formula-box {
+  background: #fef9e7;
+  border: 2px solid #f39c12;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 10px 0;
+  text-align: center;
+  font-size: 1.05em;
+}
+
+.example-box {
+  background: #eaf2f8;
+  border: 1px solid #85c1e9;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin: 10px 0;
+}
+.example-box strong { color: #2980b9; }
+
+table.properties {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+table.properties th {
+  background: #8e44ad;
+  color: white;
+  padding: 10px 14px;
+  text-align: left;
+}
+table.properties td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #ddd;
+}
+table.properties tr:nth-child(even) { background: #f9f9f9; }
+
+/* ===== ESERCIZI INTERATTIVI (Tab 3) ===== */
+.interactive-card {
+  background: white;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  overflow: hidden;
+  border-left: 5px solid #e67e22;
+}
+.interactive-header {
+  background: linear-gradient(135deg, #e67e22, #f39c12);
+  color: white;
+  padding: 16px 22px;
+  font-weight: 700;
+  font-size: 1.1em;
+}
+.interactive-body { padding: 22px; }
+
+.answer-input {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 14px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 1em;
+  margin-top: 10px;
+  transition: border-color 0.3s;
+}
+.answer-input:focus { outline: none; border-color: #3498db; }
+
+.btn-check {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.92em;
+  font-weight: 600;
+  background: linear-gradient(135deg, #e67e22, #f39c12);
+  color: white;
+  margin-top: 10px;
+  transition: all 0.3s;
+}
+.btn-check:hover { transform: scale(1.03); }
+
+.btn-show-answer {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.92em;
+  font-weight: 600;
+  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+  color: white;
+  margin-top: 10px;
+  margin-left: 8px;
+  transition: all 0.3s;
+}
+.btn-show-answer:hover { transform: scale(1.03); }
+
+.feedback {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  display: none;
+}
+.feedback.correct {
+  display: block;
+  background: #d5f5e3;
+  color: #27ae60;
+  border: 1px solid #27ae60;
+}
+.feedback.wrong {
+  display: block;
+  background: #fdedec;
+  color: #e74c3c;
+  border: 1px solid #e74c3c;
+}
+
+.hidden-answer {
+  display: none;
+  margin-top: 10px;
+  padding: 12px 16px;
+  background: #fef9e7;
+  border: 1px solid #f39c12;
+  border-radius: 8px;
+}
+.hidden-answer.show { display: block; }
+
+.score-panel {
+  background: linear-gradient(135deg, #2c3e50, #3498db);
+  color: white;
+  padding: 20px;
+  border-radius: 16px;
+  text-align: center;
+  margin: 20px 0;
+  font-size: 1.2em;
+}
+
+.multichoice label {
+  display: block;
+  padding: 8px 14px;
+  margin: 5px 0;
+  background: #f8f9fa;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.multichoice label:hover { border-color: #3498db; background: #eaf2f8; }
+.multichoice input[type="radio"] { margin-right: 8px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.3em; }
+  .tab-btn { padding: 10px 16px; font-size: 0.85em; }
+  .exercise-body, .theory-card-body, .interactive-body { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <h1>📐 Recupero Debito di Matematica</h1>
+  <h2>Liceo Scientifico Opzione Scienze Applicate — Classe 1AA</h2>
+  <div class="subtitle">Simulazione verifica • I Trimestre 2025-26</div>
+</div>
+
+<!-- ===== TABS ===== -->
+<div class="tab-container">
+  <button class="tab-btn active" onclick="openTab(event, 'tab-esercizi')">📝 Esercizi Svolti</button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-teoria')">📖 Schema Teoria</button>
+  <button class="tab-btn" onclick="openTab(event, 'tab-interattivi')">🎯 Esercizi Interattivi</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: ESERCIZI SVOLTI CON SOLUZIONI A SCOMPARSA -->
+<!-- ============================================================ -->
+<div id="tab-esercizi" class="tab-content active">
+
+<!-- ======================== ESERCIZIO 1a ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 1a</span>
+    <span class="exercise-topic">Potenze</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      Calcola utilizzando le proprietà delle potenze:<br>
+      $(5^2 \cdot 5^3)^4 : (5^7 : 5^4)^3 \cdot (5^5)^0$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol1a')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th1a')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol1a" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Semplifichiamo le parentesi interne</div>
+        <div class="step-explain">
+          Nella prima parentesi usiamo la <strong>proprietà del prodotto di potenze con la stessa base</strong>: $a^m \cdot a^n = a^{m+n}$.<br>
+          $5^2 \cdot 5^3 = 5^{2+3} = 5^5$<br><br>
+          Nella seconda parentesi usiamo la <strong>proprietà del quoziente di potenze con la stessa base</strong>: $a^m : a^n = a^{m-n}$.<br>
+          $5^7 : 5^4 = 5^{7-4} = 5^3$<br><br>
+          Per la terza: qualsiasi espressione (diversa da zero) elevata a $0$ dà $1$.<br>
+          $(5^5)^0 = 1$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Applichiamo la potenza di potenza</div>
+        <div class="step-explain">
+          Proprietà: $(a^m)^n = a^{m \cdot n}$.<br>
+          $(5^5)^4 = 5^{5 \cdot 4} = 5^{20}$<br>
+          $(5^3)^3 = 5^{3 \cdot 3} = 5^{9}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Eseguiamo divisione e moltiplicazione</div>
+        <div class="step-explain">
+          $5^{20} : 5^{9} \cdot 1 = 5^{20-9} = 5^{11}$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $5^{11} = 48\,828\,125$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Confondere "prodotto di potenze" (si sommano gli esponenti) con "potenza di potenza" (si moltiplicano gli esponenti).<br>
+        • Dimenticare che $a^0 = 1$ (non $0$!).
+      </div>
+    </div>
+
+    <div id="th1a" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Proprietà delle potenze — Riepilogo rapido</div>
+        <table class="properties">
+          <tr><th>Proprietà</th><th>Formula</th><th>Esempio</th></tr>
+          <tr><td>Prodotto stessa base</td><td>$a^m \cdot a^n = a^{m+n}$</td><td>$3^2 \cdot 3^4 = 3^6$</td></tr>
+          <tr><td>Quoziente stessa base</td><td>$a^m : a^n = a^{m-n}$</td><td>$7^5 : 7^2 = 7^3$</td></tr>
+          <tr><td>Potenza di potenza</td><td>$(a^m)^n = a^{m \cdot n}$</td><td>$(2^3)^4 = 2^{12}$</td></tr>
+          <tr><td>Esponente zero</td><td>$a^0 = 1 \;(a \neq 0)$</td><td>$5^0 = 1$</td></tr>
+          <tr><td>Esponente negativo</td><td>$a^{-n} = \dfrac{1}{a^n}$</td><td>$2^{-3} = \frac{1}{8}$</td></tr>
+          <tr><td>Prodotto stesso esponente</td><td>$a^n \cdot b^n = (a \cdot b)^n$</td><td>$2^3 \cdot 5^3 = 10^3$</td></tr>
+          <tr><td>Quoziente stesso esponente</td><td>$a^n : b^n = (a : b)^n$</td><td>$6^2 : 3^2 = 2^2$</td></tr>
+        </table>
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">💡 Consiglio strategico</div>
+        Lavora sempre dall'interno verso l'esterno: prima risolvi le parentesi più interne, poi applica le potenze esterne. Non calcolare mai i numeri grandi: resta in forma di potenza il più a lungo possibile!
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 1b ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 1b</span>
+    <span class="exercise-topic">Potenze</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $[-(6^2)^3 : (-3)^6] \cdot [(2^4 \cdot 2)^2 : (-2)^9]$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol1b')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th1b')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol1b" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Prima parentesi quadra</div>
+        <div class="step-explain">
+          $(6^2)^3 = 6^6$. Ricordiamo che $6 = 2 \cdot 3$, dunque $6^6 = 2^6 \cdot 3^6$.<br><br>
+          Inoltre $(-3)^6 = 3^6$ (esponente pari ⇒ il segno negativo scompare).<br><br>
+          Quindi: $-(6^6) : 3^6 = -\dfrac{2^6 \cdot 3^6}{3^6} = -2^6 = -64$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Seconda parentesi quadra</div>
+        <div class="step-explain">
+          $2^4 \cdot 2 = 2^5$, quindi $(2^5)^2 = 2^{10}$.<br><br>
+          $(-2)^9 = -2^9$ (esponente dispari ⇒ il risultato è negativo).<br><br>
+          $2^{10} : (-2^9) = -2^{10-9} = -2^1 = -2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Moltiplichiamo i risultati</div>
+        <div class="step-explain">
+          $(-64) \cdot (-2) = +128 = 2^7$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $128$ (ossia $2^7$)
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Sbagliare il segno: ricorda che $(-a)^{pari} > 0$ e $(-a)^{dispari} < 0$.<br>
+        • Non accorgersi che $6^6 = 2^6 \cdot 3^6$: scomporre la base è la chiave!
+      </div>
+    </div>
+
+    <div id="th1b" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Segno delle potenze con base negativa</div>
+        <ul style="margin-left: 20px; margin-top: 8px;">
+          <li>$(-a)^n$ con $n$ <strong>pari</strong> → risultato <strong>positivo</strong>: $(-3)^4 = +81$</li>
+          <li>$(-a)^n$ con $n$ <strong>dispari</strong> → risultato <strong>negativo</strong>: $(-3)^3 = -27$</li>
+          <li>Attenzione: $-a^n$ è diverso da $(-a)^n$! In $-a^n$ la potenza si applica solo ad $a$, poi si mette il meno davanti.</li>
+        </ul>
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Scomporre la base</div>
+        Quando trovi basi diverse ma riconducibili, conviene scomporre:<br>
+        $6 = 2 \cdot 3$, $10 = 2 \cdot 5$, $12 = 2^2 \cdot 3$, ecc.<br>
+        Così puoi applicare le proprietà delle potenze con la stessa base.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 1c ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 1c</span>
+    <span class="exercise-topic">Potenze con esponente negativo e frazioni</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $\left\{\left[\left(\dfrac{2}{3}\right)^{-3}\right]^{-2}\right\}^3 \cdot \left(-\dfrac{2}{3}\right)^{-9} : \left(-\dfrac{3}{2}\right)^{-6}$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol1c')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th1c')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol1c" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Semplifichiamo la potenza di potenza di potenza</div>
+        <div class="step-explain">
+          $\left\{\left[\left(\frac{2}{3}\right)^{-3}\right]^{-2}\right\}^3$<br><br>
+          Moltiplichiamo gli esponenti: $(-3) \cdot (-2) \cdot 3 = 18$<br><br>
+          Otteniamo: $\left(\dfrac{2}{3}\right)^{18}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Semplifichiamo il secondo fattore</div>
+        <div class="step-explain">
+          $\left(-\dfrac{2}{3}\right)^{-9}$: l'esponente è negativo, quindi invertiamo la base:<br>
+          $= \left(-\dfrac{3}{2}\right)^{9}$<br><br>
+          L'esponente $9$ è dispari, quindi: $\left(-\dfrac{3}{2}\right)^{9} = -\left(\dfrac{3}{2}\right)^{9}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Semplifichiamo il divisore</div>
+        <div class="step-explain">
+          $\left(-\dfrac{3}{2}\right)^{-6}$: invertiamo la base (esponente negativo):<br>
+          $= \left(-\dfrac{2}{3}\right)^{6}$<br><br>
+          L'esponente $6$ è pari: $\left(-\dfrac{2}{3}\right)^{6} = +\left(\dfrac{2}{3}\right)^{6}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Assembliamo tutto</div>
+        <div class="step-explain">
+          $\left(\frac{2}{3}\right)^{18} \cdot \left[-\left(\frac{3}{2}\right)^{9}\right] : \left(\frac{2}{3}\right)^{6}$<br><br>
+          Notiamo che $\left(\frac{3}{2}\right)^{9} = \left(\frac{2}{3}\right)^{-9}$, quindi:<br><br>
+          $= -\left(\frac{2}{3}\right)^{18} \cdot \left(\frac{2}{3}\right)^{-9} : \left(\frac{2}{3}\right)^{6}$<br><br>
+          $= -\left(\frac{2}{3}\right)^{18 + (-9) - 6} = -\left(\frac{2}{3}\right)^{3} = -\dfrac{8}{27}$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $-\dfrac{8}{27}$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Dimenticare che $\left(\frac{a}{b}\right)^{-n} = \left(\frac{b}{a}\right)^{n}$.<br>
+        • Sbagliare la gestione dei segni con esponenti negativi: prima inverti la base, poi gestisci il segno.
+      </div>
+    </div>
+
+    <div id="th1c" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Esponente negativo con frazioni</div>
+        Regola fondamentale:<br>
+        $$\left(\frac{a}{b}\right)^{-n} = \left(\frac{b}{a}\right)^{n}$$
+        In pratica, l'esponente negativo <strong>capovolge la frazione</strong> e poi l'esponente diventa positivo.
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Potenza di potenza: si moltiplicano gli esponenti</div>
+        $$\left[\left(a^m\right)^n\right]^p = a^{m \cdot n \cdot p}$$
+        Funziona per quanti "strati" di potenza vuoi. Moltiplica tutti gli esponenti fra loro.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 1d ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 1d</span>
+    <span class="exercise-topic">Potenze con frazioni — Esercizio complesso</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $\left[\left(\dfrac{2}{3}\right)^2 : \left(\dfrac{2}{3}\right)^{-3}\right]^2 \cdot \left[\left(\dfrac{3}{2}\right)^{-5} : \left(\dfrac{2}{3}\right)^{-4}\right]^{-3} : \left[\left(\dfrac{6}{15} \cdot \dfrac{5}{3}\right)^{-4}\right]^4 - 1$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol1d')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th1d')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol1d" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Prima parentesi quadra</div>
+        <div class="step-explain">
+          $\left(\frac{2}{3}\right)^2 : \left(\frac{2}{3}\right)^{-3} = \left(\frac{2}{3}\right)^{2-(-3)} = \left(\frac{2}{3}\right)^{5}$<br><br>
+          Tutto elevato al quadrato: $\left[\left(\frac{2}{3}\right)^{5}\right]^2 = \left(\frac{2}{3}\right)^{10}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Seconda parentesi quadra</div>
+        <div class="step-explain">
+          $\left(\frac{3}{2}\right)^{-5} = \left(\frac{2}{3}\right)^{5}$<br><br>
+          $\left(\frac{2}{3}\right)^{-4}$ resta così com'è per il quoziente.<br><br>
+          $\left(\frac{2}{3}\right)^{5} : \left(\frac{2}{3}\right)^{-4} = \left(\frac{2}{3}\right)^{5-(-4)} = \left(\frac{2}{3}\right)^{9}$<br><br>
+          Tutto elevato a $-3$: $\left[\left(\frac{2}{3}\right)^{9}\right]^{-3} = \left(\frac{2}{3}\right)^{-27}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Terza parentesi quadra</div>
+        <div class="step-explain">
+          $\dfrac{6}{15} \cdot \dfrac{5}{3} = \dfrac{6 \cdot 5}{15 \cdot 3} = \dfrac{30}{45} = \dfrac{2}{3}$<br><br>
+          $\left[\left(\frac{2}{3}\right)^{-4}\right]^4 = \left(\frac{2}{3}\right)^{-16}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Assembliamo tutto</div>
+        <div class="step-explain">
+          $\left(\frac{2}{3}\right)^{10} \cdot \left(\frac{2}{3}\right)^{-27} : \left(\frac{2}{3}\right)^{-16} - 1$<br><br>
+          $= \left(\frac{2}{3}\right)^{10 + (-27) - (-16)} - 1 = \left(\frac{2}{3}\right)^{10 - 27 + 16} - 1 = \left(\frac{2}{3}\right)^{-1} - 1$<br><br>
+          $= \dfrac{3}{2} - 1 = \dfrac{3}{2} - \dfrac{2}{2} = \dfrac{1}{2}$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $\dfrac{1}{2}$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Sbagliare i segni negli esponenti: fai molta attenzione a $-(-3) = +3$.<br>
+        • Dimenticare il $-1$ finale!<br>
+        • Non semplificare $\frac{6}{15} \cdot \frac{5}{3}$ correttamente.
+      </div>
+    </div>
+
+    <div id="th1d" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Strategia per espressioni complesse con potenze</div>
+        <ol style="margin-left: 20px; margin-top: 8px;">
+          <li><strong>Riconduci tutto alla stessa base</strong>: se possibile, scrivi ogni fattore come potenza della stessa frazione.</li>
+          <li><strong>Lavora con gli esponenti</strong>: somma per i prodotti, sottrai per i quozienti, moltiplica per le potenze di potenza.</li>
+          <li><strong>Non calcolare mai le potenze grandi</strong>: resta in forma esponenziale fino alla fine.</li>
+          <li><strong>Semplifica le frazioni</strong> prima di elevarle a potenza.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 2 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 2</span>
+    <span class="exercise-topic">Numeri decimali e frazioni generatrici</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $[2 - (2{,}4 - 2{,}\overline{6})] \cdot [(0{,}8)^{-1} + 0{,}8\overline{3}] : \left(2 - \dfrac{16}{17}\right)^{-1}$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol2')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th2')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol2" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Convertiamo i decimali in frazioni</div>
+        <div class="step-explain">
+          • $2{,}4 = \dfrac{24}{10} = \dfrac{12}{5}$<br><br>
+          • $2{,}\overline{6}$: la parte intera è $2$, la parte periodica è $\overline{6}$. Si tratta di un periodico semplice.<br>
+          $2{,}\overline{6} = 2 + 0{,}\overline{6} = 2 + \dfrac{6}{9} = 2 + \dfrac{2}{3} = \dfrac{6+2}{3} = \dfrac{8}{3}$<br><br>
+          • $0{,}8 = \dfrac{4}{5}$, quindi $(0{,}8)^{-1} = \left(\dfrac{4}{5}\right)^{-1} = \dfrac{5}{4}$<br><br>
+          • $0{,}8\overline{3}$: è un periodico misto. La parte non periodica dopo la virgola è $8$, il periodo è $3$.<br>
+          $0{,}8\overline{3} = \dfrac{83 - 8}{90} = \dfrac{75}{90} = \dfrac{5}{6}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Calcoliamo il primo fattore $[2 - (2{,}4 - 2{,}\overline{6})]$</div>
+        <div class="step-explain">
+          $2{,}4 - 2{,}\overline{6} = \dfrac{12}{5} - \dfrac{8}{3} = \dfrac{36}{15} - \dfrac{40}{15} = -\dfrac{4}{15}$<br><br>
+          $2 - \left(-\dfrac{4}{15}\right) = 2 + \dfrac{4}{15} = \dfrac{30}{15} + \dfrac{4}{15} = \dfrac{34}{15}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Calcoliamo il secondo fattore $[(0{,}8)^{-1} + 0{,}8\overline{3}]$</div>
+        <div class="step-explain">
+          $\dfrac{5}{4} + \dfrac{5}{6} = \dfrac{15}{12} + \dfrac{10}{12} = \dfrac{25}{12}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Calcoliamo il divisore $\left(2 - \dfrac{16}{17}\right)^{-1}$</div>
+        <div class="step-explain">
+          $2 - \dfrac{16}{17} = \dfrac{34}{17} - \dfrac{16}{17} = \dfrac{18}{17}$<br><br>
+          $\left(\dfrac{18}{17}\right)^{-1} = \dfrac{17}{18}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 5: Assembliamo e calcoliamo</div>
+        <div class="step-explain">
+          $\dfrac{34}{15} \cdot \dfrac{25}{12} : \dfrac{17}{18}$<br><br>
+          Dividere per una frazione = moltiplicare per il suo reciproco:<br>
+          $= \dfrac{34}{15} \cdot \dfrac{25}{12} \cdot \dfrac{18}{17}$<br><br>
+          Semplifichiamo prima di moltiplicare:<br>
+          • $34 = 2 \cdot 17$ e semplifichiamo $17$ con il $17$ a denominatore → resta $2$<br>
+          • $25$ e $15$: dividiamo per $5$ → $5$ e $3$<br>
+          • $18$ e $12$: dividiamo per $6$ → $3$ e $2$<br><br>
+          $= \dfrac{2 \cdot 5 \cdot 3}{3 \cdot 2 \cdot 1} = \dfrac{30}{6} = 5$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $5$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Sbagliare la formula della frazione generatrice di un periodico misto: $0{,}a\overline{b} = \dfrac{ab - a}{90}$ (con le cifre giuste).<br>
+        • Non ricordarsi che dividere per $\left(\frac{a}{b}\right)^{-1}$ equivale a moltiplicare per $\frac{a}{b}$.
+      </div>
+    </div>
+
+    <div id="th2" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Frazioni generatrici</div>
+        <table class="properties">
+          <tr><th>Tipo</th><th>Esempio</th><th>Formula</th></tr>
+          <tr><td>Decimale finito</td><td>$0{,}25$</td><td>$\frac{25}{100} = \frac{1}{4}$</td></tr>
+          <tr><td>Periodico semplice</td><td>$0{,}\overline{3}$</td><td>$\frac{3}{9} = \frac{1}{3}$</td></tr>
+          <tr><td>Periodico misto</td><td>$0{,}1\overline{6}$</td><td>$\frac{16-1}{90} = \frac{15}{90} = \frac{1}{6}$</td></tr>
+        </table>
+        <div style="margin-top: 10px;">
+          <strong>Regola generale per il periodico misto:</strong><br>
+          Al numeratore: tutto il numero senza virgola meno la parte non periodica.<br>
+          Al denominatore: tanti $9$ quante sono le cifre del periodo, seguiti da tanti $0$ quante sono le cifre dell'antiperiodo.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 3 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 3</span>
+    <span class="exercise-topic">Problema con le percentuali</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      Ho acquistato un libro a 14 euro. Se il prezzo di listino era 20 euro, quale sconto mi è stato applicato?
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol3')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th3')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol3" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Calcolo dello sconto in euro</div>
+        <div class="step-explain">
+          Lo sconto in valore assoluto è la differenza tra prezzo di listino e prezzo pagato:<br>
+          $\text{Sconto} = 20 - 14 = 6 \text{ euro}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Calcolo della percentuale di sconto</div>
+        <div class="step-explain">
+          La percentuale si calcola come rapporto tra lo sconto e il prezzo originale, moltiplicato per 100:<br>
+          $\text{Sconto \%} = \dfrac{6}{20} \times 100 = 0{,}3 \times 100 = 30\%$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: Lo sconto applicato è del $30\%$.
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Dividere per 14 anziché per 20: lo sconto percentuale si calcola rispetto al prezzo originale, non al prezzo pagato!
+      </div>
+    </div>
+
+    <div id="th3" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Percentuali: formule fondamentali</div>
+        <div class="formula-box">
+          $\text{Percentuale} = \dfrac{\text{Parte}}{\text{Totale}} \times 100$
+        </div>
+        <div class="example-box">
+          <strong>Esempio:</strong> Un oggetto costa €80 e lo pago €60. Sconto = €80 − €60 = €20. Sconto% = $\frac{20}{80} \times 100 = 25\%$.
+        </div>
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Formule inverse</div>
+        • Trovare la parte: $\text{Parte} = \dfrac{\text{Percentuale} \times \text{Totale}}{100}$<br><br>
+        • Trovare il totale: $\text{Totale} = \dfrac{\text{Parte} \times 100}{\text{Percentuale}}$
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 4 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 4</span>
+    <span class="exercise-topic">Problema con le frazioni</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      Laura ha 15 anni cioè i $\frac{3}{7}$ dell'età di sua madre che a sua volta ha i $\frac{5}{6}$ dell'età del marito. Quanti anni ha il padre di Laura?
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol4')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th4')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol4" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Troviamo l'età della madre</div>
+        <div class="step-explain">
+          Sappiamo che $15 = \dfrac{3}{7} \cdot \text{età madre}$.<br><br>
+          Per trovare l'età della madre, ricaviamo il valore "intero" dalla frazione:<br>
+          $\text{Età madre} = 15 \cdot \dfrac{7}{3} = \dfrac{15 \cdot 7}{3} = \dfrac{105}{3} = 35 \text{ anni}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Troviamo l'età del padre</div>
+        <div class="step-explain">
+          Sappiamo che $35 = \dfrac{5}{6} \cdot \text{età padre}$.<br><br>
+          $\text{Età padre} = 35 \cdot \dfrac{6}{5} = \dfrac{35 \cdot 6}{5} = \dfrac{210}{5} = 42 \text{ anni}$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: Il padre di Laura ha $42$ anni.
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Moltiplicare per la frazione anziché dividere: se $15$ È i $\frac{3}{7}$ del totale, il totale è <strong>maggiore</strong> di 15, quindi moltiplichi per il reciproco $\frac{7}{3}$.<br>
+        • Confondere "avere i $\frac{3}{7}$ di" (moltiplicazione) con "avere $\frac{3}{7}$ in più" (diverso!).
+      </div>
+    </div>
+
+    <div id="th4" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Problemi con le frazioni: "essere una frazione di..."</div>
+        Se "$A$ è i $\frac{m}{n}$ di $B$", allora:<br>
+        <div class="formula-box">
+          $A = \dfrac{m}{n} \cdot B \quad \Longrightarrow \quad B = A \cdot \dfrac{n}{m}$
+        </div>
+        <div class="example-box">
+          <strong>Esempio:</strong> Se $12$ è i $\frac{2}{5}$ di un numero $x$, allora $x = 12 \cdot \frac{5}{2} = 30$.
+        </div>
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">💡 Trucco: verifica il risultato!</div>
+        Controlla sempre: $\frac{3}{7} \cdot 35 = 15$ ✓ e $\frac{5}{6} \cdot 42 = 35$ ✓
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 5 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 5</span>
+    <span class="exercise-topic">Problema con gli insiemi</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      A un esame di matematica, a cui partecipano 65 candidati, sono state assegnate tre prove. 5 candidati hanno eseguito in modo esatto tutte e tre le prove. Tutti quelli che hanno superato la terza prova hanno superato anche le prime due. 20 candidati hanno superato solo le prime due. 3 non hanno superato alcuna prova. 50 hanno superato la prima.<br>
+      Trova quanti candidati hanno superato <strong>solo la prima prova</strong> e quanti <strong>solo la seconda</strong>.
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol5')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th5')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol5" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Individuiamo gli insiemi</div>
+        <div class="step-explain">
+          Chiamiamo:<br>
+          • $P_1$ = insieme di chi ha superato la prima prova<br>
+          • $P_2$ = insieme di chi ha superato la seconda prova<br>
+          • $P_3$ = insieme di chi ha superato la terza prova<br>
+          • Universo $U$: $|U| = 65$ candidati
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Traduciamo le informazioni</div>
+        <div class="step-explain">
+          <strong>1)</strong> "5 hanno superato tutte e tre": $|P_1 \cap P_2 \cap P_3| = 5$<br><br>
+          <strong>2)</strong> "Tutti quelli che hanno superato la terza hanno superato anche le prime due": $P_3 \subseteq P_1 \cap P_2$. Questo vuol dire che <strong>non esistono</strong> candidati che hanno superato la 3ª senza aver superato anche la 1ª e la 2ª. Chi ha fatto la terza ha necessariamente fatto anche le prime due. Quindi la zona "$P_3$" sta tutta dentro $P_1 \cap P_2$.<br><br>
+          <strong>3)</strong> "20 hanno superato solo le prime due": la regione $P_1 \cap P_2 \setminus P_3 = 20$<br><br>
+          <strong>4)</strong> "3 non hanno superato alcuna prova": fuori da tutti gli insiemi ci sono 3 persone.<br><br>
+          <strong>5)</strong> $|P_1| = 50$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Completiamo il diagramma di Venn</div>
+        <div class="step-explain">
+          Poiché $P_3 \subseteq P_1 \cap P_2$, la regione $P_1 \cap P_2$ è suddivisa in:<br>
+          • Con anche $P_3$: 5 candidati<br>
+          • Senza $P_3$: 20 candidati<br>
+          Totale $P_1 \cap P_2 = 25$<br><br>
+          <strong>Nota importante:</strong> dato che $P_3 \subseteq P_1 \cap P_2$, le regioni "$P_1 \cap P_3$ ma non $P_2$" e "$P_2 \cap P_3$ ma non $P_1$" e "solo $P_3$" sono tutte <strong>vuote</strong>.<br><br>
+          Le regioni del diagramma di Venn sono:<br>
+          • Solo $P_1$ (prima ma non seconda né terza) = $x$ (da trovare)<br>
+          • Solo $P_2$ (seconda ma non prima né terza) = $y$ (da trovare)<br>
+          • Solo $P_3$ = 0 (per l'inclusione $P_3 \subseteq P_1 \cap P_2$)<br>
+          • $P_1 \cap P_2$ senza $P_3$ = 20<br>
+          • $P_1 \cap P_2 \cap P_3$ = 5<br>
+          • $P_1 \cap P_3$ senza $P_2$ = 0<br>
+          • $P_2 \cap P_3$ senza $P_1$ = 0<br>
+          • Fuori da tutto = 3
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Usiamo le informazioni per calcolare</div>
+        <div class="step-explain">
+          <strong>Da $|P_1| = 50$:</strong><br>
+          $x + 20 + 5 + 0 = 50 \Rightarrow x + 25 = 50 \Rightarrow x = 25$<br><br>
+          <strong>Solo la prima prova = 25</strong><br><br>
+          <strong>Dal totale $|U| = 65$:</strong><br>
+          $x + y + 20 + 5 + 0 + 0 + 0 + 3 = 65$<br>
+          $25 + y + 25 + 3 = 65$<br>
+          $y + 53 = 65$<br>
+          $y = 12$<br><br>
+          <strong>Solo la seconda prova = 12</strong>
+        </div>
+      </div>
+      <div class="result-box">
+        Solo la prima prova: $25$ candidati<br>
+        Solo la seconda prova: $12$ candidati
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Non capire che "$P_3 \subseteq P_1 \cap P_2$" annulla molte regioni del diagramma di Venn.<br>
+        • Confondere "hanno superato le prime due" (che include anche chi ha fatto tutte e tre) con "hanno superato solo le prime due" (che esclude chi ha fatto anche la terza).
+      </div>
+    </div>
+
+    <div id="th5" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Diagrammi di Venn con 3 insiemi</div>
+        Un diagramma di Venn con 3 insiemi ha <strong>8 regioni</strong>:<br><br>
+        <ol style="margin-left: 20px;">
+          <li>Solo $A$</li>
+          <li>Solo $B$</li>
+          <li>Solo $C$</li>
+          <li>$A \cap B$ ma non $C$</li>
+          <li>$A \cap C$ ma non $B$</li>
+          <li>$B \cap C$ ma non $A$</li>
+          <li>$A \cap B \cap C$</li>
+          <li>Fuori da tutti (complemento)</li>
+        </ol>
+        <br>
+        La somma di tutte le 8 regioni dà il totale dei candidati (universo).
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Strategia risolutiva</div>
+        <ol style="margin-left: 20px;">
+          <li>Parti sempre dalla <strong>regione più interna</strong> (intersezione di tutti) e procedi verso l'esterno.</li>
+          <li>Se un insieme è <strong>contenuto</strong> in un altro ($A \subseteq B$), diverse regioni si annullano.</li>
+          <li>Usa le cardinalità note per creare equazioni e trovare le incognite.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 6 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 6</span>
+    <span class="exercise-topic">Monomi e Polinomi</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $\left[-4xy\left(3x - \dfrac{1}{2}y\right) + (-6xy)(-2x) + (-6y^4) : (2y^2)\right](x + 1) - 2xy\left(xy - \dfrac{y}{2}\right)$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol6')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th6')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol6" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Calcoliamo $-4xy\left(3x - \frac{1}{2}y\right)$</div>
+        <div class="step-explain">
+          Distribuiamo il monomio al polinomio (proprietà distributiva):<br>
+          $-4xy \cdot 3x + (-4xy)\cdot\left(-\frac{1}{2}y\right)$<br>
+          $= -12x^2y + 2xy^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Calcoliamo $(-6xy)(-2x)$</div>
+        <div class="step-explain">
+          Moltiplichiamo i due monomi:<br>
+          $(-6)(-2) = +12$, le parti letterali: $xy \cdot x = x^2y$<br>
+          $= +12x^2y$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Calcoliamo $(-6y^4) : (2y^2)$</div>
+        <div class="step-explain">
+          Dividiamo i coefficienti: $-6 : 2 = -3$<br>
+          Dividiamo le parti letterali: $y^4 : y^2 = y^2$<br>
+          $= -3y^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Sommiamo i tre risultati (dentro la prima parentesi quadra)</div>
+        <div class="step-explain">
+          $-12x^2y + 2xy^2 + 12x^2y - 3y^2$<br><br>
+          Sommiamo i termini simili:<br>
+          $(-12x^2y + 12x^2y) + 2xy^2 - 3y^2 = 2xy^2 - 3y^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 5: Moltiplichiamo per $(x + 1)$</div>
+        <div class="step-explain">
+          $(2xy^2 - 3y^2)(x + 1)$<br>
+          $= 2xy^2 \cdot x + 2xy^2 \cdot 1 - 3y^2 \cdot x - 3y^2 \cdot 1$<br>
+          $= 2x^2y^2 + 2xy^2 - 3xy^2 - 3y^2$<br>
+          $= 2x^2y^2 - xy^2 - 3y^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 6: Calcoliamo $2xy\left(xy - \frac{y}{2}\right)$</div>
+        <div class="step-explain">
+          $2xy \cdot xy - 2xy \cdot \frac{y}{2}$<br>
+          $= 2x^2y^2 - xy^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 7: Sottraiamo</div>
+        <div class="step-explain">
+          $(2x^2y^2 - xy^2 - 3y^2) - (2x^2y^2 - xy^2)$<br>
+          $= 2x^2y^2 - xy^2 - 3y^2 - 2x^2y^2 + xy^2$<br>
+          $= -3y^2$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $-3y^2$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Dimenticare di cambiare segno a tutti i termini quando si sottrae un polinomio.<br>
+        • Errori nella moltiplicazione delle parti letterali: $xy \cdot x = x^2y$, non $x^2y^2$!
+      </div>
+    </div>
+
+    <div id="th6" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Operazioni con i monomi</div>
+        <strong>Moltiplicazione:</strong> si moltiplicano i coefficienti e si sommano gli esponenti delle stesse lettere.<br>
+        $3a^2b \cdot 2ab^3 = 6a^3b^4$<br><br>
+        <strong>Divisione:</strong> si dividono i coefficienti e si sottraggono gli esponenti.<br>
+        $6a^3b^4 : 2ab = 3a^2b^3$<br><br>
+        <strong>Somma/Differenza:</strong> solo tra monomi <strong>simili</strong> (stessa parte letterale). Si sommano solo i coefficienti.
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Prodotto di un monomio per un polinomio</div>
+        Si usa la proprietà distributiva: si moltiplica il monomio per ciascun termine del polinomio.<br>
+        $2x(3x^2 - x + 1) = 6x^3 - 2x^2 + 2x$
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 7 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 7</span>
+    <span class="exercise-topic">Monomi</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $\left(-\dfrac{5}{7}a^2b^3c^4\right)^2 : \left(-\dfrac{1}{14}a^2b^2c^2\right) \cdot (0{,}7\,ab^2) \cdot (-c^2)^3$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol7')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th7')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol7" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Eleviamo al quadrato il primo fattore</div>
+        <div class="step-explain">
+          $\left(-\frac{5}{7}a^2b^3c^4\right)^2 = \left(-\frac{5}{7}\right)^2 \cdot a^{2 \cdot 2} \cdot b^{3 \cdot 2} \cdot c^{4 \cdot 2}$<br>
+          $= \frac{25}{49}a^4b^6c^8$<br><br>
+          (Il segno è positivo perché l'esponente è pari)
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Calcoliamo $(-c^2)^3$</div>
+        <div class="step-explain">
+          $(-c^2)^3 = (-1)^3 \cdot c^{6} = -c^6$<br>
+          (Esponente dispari ⇒ segno negativo)
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Notiamo che $0{,}7 = \frac{7}{10}$</div>
+        <div class="step-explain">
+          Quindi il terzo fattore è: $\frac{7}{10}ab^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Eseguiamo tutte le operazioni</div>
+        <div class="step-explain">
+          $\frac{25}{49}a^4b^6c^8 : \left(-\frac{1}{14}a^2b^2c^2\right) \cdot \frac{7}{10}ab^2 \cdot (-c^6)$<br><br>
+          <strong>Divisione</strong> (dividere = moltiplicare per il reciproco):<br>
+          $\frac{25}{49}a^4b^6c^8 \cdot \frac{-14}{1} \cdot \frac{1}{a^2b^2c^2}$<br>
+          $= \frac{25 \cdot (-14)}{49} \cdot a^{4-2}b^{6-2}c^{8-2}$<br>
+          $= \frac{-350}{49} \cdot a^2b^4c^6$<br>
+          $= -\frac{50}{7} \cdot a^2b^4c^6$<br><br>
+          <strong>Moltiplichiamo per $\frac{7}{10}ab^2$:</strong><br>
+          $-\frac{50}{7} \cdot \frac{7}{10} \cdot a^{2+1}b^{4+2}c^6$<br>
+          $= -\frac{50 \cdot 7}{7 \cdot 10} \cdot a^3b^6c^6$<br>
+          $= -5 \cdot a^3b^6c^6$<br><br>
+          <strong>Moltiplichiamo per $(-c^6)$:</strong><br>
+          $(-5a^3b^6c^6) \cdot (-c^6) = +5a^3b^6c^{12}$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $5a^3b^6c^{12}$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Sbagliare il segno nella divisione per una frazione negativa: dividere per $-\frac{1}{14}$ equivale a moltiplicare per $-14$.<br>
+        • Non semplificare le frazioni durante il percorso.
+      </div>
+    </div>
+
+    <div id="th7" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Potenza di un monomio</div>
+        Si eleva il coefficiente alla potenza data e si moltiplicano tutti gli esponenti delle lettere per l'esponente esterno.
+        <div class="formula-box">
+          $(k \cdot a^m b^n)^p = k^p \cdot a^{mp} \cdot b^{np}$
+        </div>
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Divisione tra monomi</div>
+        Dividere per un monomio equivale a moltiplicare per il suo reciproco. Si dividono i coefficienti e si sottraggono gli esponenti delle stesse lettere.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 8 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 8</span>
+    <span class="exercise-topic">Prodotti notevoli</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $(x + y - 1)(x + y + 1) + (x - y)^2 - 4x(y - 2)$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol8')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th8')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol8" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: $(x + y - 1)(x + y + 1)$ — Somma per differenza</div>
+        <div class="step-explain">
+          Poniamo $A = (x+y)$. Allora l'espressione diventa $(A - 1)(A + 1) = A^2 - 1$.<br><br>
+          $= (x+y)^2 - 1 = x^2 + 2xy + y^2 - 1$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: $(x - y)^2$ — Quadrato di un binomio</div>
+        <div class="step-explain">
+          $(x - y)^2 = x^2 - 2xy + y^2$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: $-4x(y - 2)$ — Distributiva</div>
+        <div class="step-explain">
+          $-4x \cdot y + (-4x)\cdot(-2) = -4xy + 8x$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: Sommiamo tutto</div>
+        <div class="step-explain">
+          $x^2 + 2xy + y^2 - 1 + x^2 - 2xy + y^2 - 4xy + 8x$<br><br>
+          Raggruppiamo per termini simili:<br>
+          • $x^2 + x^2 = 2x^2$<br>
+          • $2xy - 2xy - 4xy = -4xy$<br>
+          • $y^2 + y^2 = 2y^2$<br>
+          • $+ 8x$<br>
+          • $- 1$<br><br>
+          $= 2x^2 - 4xy + 2y^2 + 8x - 1$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $2x^2 - 4xy + 2y^2 + 8x - 1$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Non riconoscere la somma per differenza quando la "base" è un binomio: $(x+y-1)(x+y+1)$ ha la struttura $(A-1)(A+1)$!<br>
+        • Dimenticare il doppio prodotto nel quadrato del binomio.
+      </div>
+    </div>
+
+    <div id="th8" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Prodotti notevoli fondamentali</div>
+        <div class="formula-box">
+          <strong>Somma per differenza:</strong><br>
+          $(A + B)(A - B) = A^2 - B^2$
+        </div>
+        <div class="formula-box">
+          <strong>Quadrato di binomio:</strong><br>
+          $(A + B)^2 = A^2 + 2AB + B^2$<br>
+          $(A - B)^2 = A^2 - 2AB + B^2$
+        </div>
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">💡 Trucco: sostituzione</div>
+        Quando nel prodotto notevole la "base" è un'espressione composta (es. $x+y$), ponila uguale a una sola lettera ($A$), applica il prodotto notevole, poi riespandi.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 9 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 9</span>
+    <span class="exercise-topic">Prodotti notevoli avanzati</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      $(2 - a^2)(2 + a^2) + (2a - 1)^3 + 2(3a - 2)^2 + (a^2 - 4a - 1)^2 - 20a(a - 1)$
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol9')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th9')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol9" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: $(2 - a^2)(2 + a^2)$ — Somma per differenza</div>
+        <div class="step-explain">
+          $= 4 - a^4$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: $(2a - 1)^3$ — Cubo di un binomio</div>
+        <div class="step-explain">
+          Formula: $(A - B)^3 = A^3 - 3A^2B + 3AB^2 - B^3$<br><br>
+          $(2a)^3 - 3(2a)^2(1) + 3(2a)(1)^2 - 1^3$<br>
+          $= 8a^3 - 12a^2 + 6a - 1$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: $2(3a - 2)^2$ — Quadrato di binomio</div>
+        <div class="step-explain">
+          $(3a - 2)^2 = 9a^2 - 12a + 4$<br>
+          $2(9a^2 - 12a + 4) = 18a^2 - 24a + 8$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 4: $(a^2 - 4a - 1)^2$ — Quadrato di un trinomio</div>
+        <div class="step-explain">
+          Formula: $(A + B + C)^2 = A^2 + B^2 + C^2 + 2AB + 2AC + 2BC$<br><br>
+          Con $A = a^2$, $B = -4a$, $C = -1$:<br><br>
+          $A^2 = a^4$<br>
+          $B^2 = 16a^2$<br>
+          $C^2 = 1$<br>
+          $2AB = 2(a^2)(-4a) = -8a^3$<br>
+          $2AC = 2(a^2)(-1) = -2a^2$<br>
+          $2BC = 2(-4a)(-1) = 8a$<br><br>
+          $= a^4 + 16a^2 + 1 - 8a^3 - 2a^2 + 8a$<br>
+          $= a^4 - 8a^3 + 14a^2 + 8a + 1$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 5: $-20a(a - 1)$ — Distributiva</div>
+        <div class="step-explain">
+          $= -20a^2 + 20a$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 6: Sommiamo tutto</div>
+        <div class="step-explain">
+          $\underbrace{(4 - a^4)}_{1} + \underbrace{(8a^3 - 12a^2 + 6a - 1)}_{2} + \underbrace{(18a^2 - 24a + 8)}_{3} + \underbrace{(a^4 - 8a^3 + 14a^2 + 8a + 1)}_{4} + \underbrace{(-20a^2 + 20a)}_{5}$<br><br>
+          Raggruppiamo per grado:<br>
+          • $a^4$: $-a^4 + a^4 = 0$<br>
+          • $a^3$: $8a^3 - 8a^3 = 0$<br>
+          • $a^2$: $-12a^2 + 18a^2 + 14a^2 - 20a^2 = 0$<br>
+          • $a$: $6a - 24a + 8a + 20a = 10a$<br>
+          • costante: $4 - 1 + 8 + 1 = 12$
+        </div>
+      </div>
+      <div class="result-box">
+        Risultato: $10a + 12$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Sbagliare il cubo del binomio: i coefficienti sono $1, 3, 3, 1$ (come nel triangolo di Tartaglia).<br>
+        • Nel quadrato del trinomio: dimenticare i "doppi prodotti misti" ($2AB$, $2AC$, $2BC$).<br>
+        • Errori di segno nell'addizione finale: fai una tabella ordinata per grado!
+      </div>
+    </div>
+
+    <div id="th9" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Cubo di un binomio</div>
+        <div class="formula-box">
+          $(A + B)^3 = A^3 + 3A^2B + 3AB^2 + B^3$<br><br>
+          $(A - B)^3 = A^3 - 3A^2B + 3AB^2 - B^3$
+        </div>
+        I coefficienti seguono il <strong>triangolo di Tartaglia</strong>: riga 3 → $1, 3, 3, 1$.
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Quadrato di un trinomio</div>
+        <div class="formula-box">
+          $(A + B + C)^2 = A^2 + B^2 + C^2 + 2AB + 2AC + 2BC$
+        </div>
+        Si ricorda come: "somma dei quadrati + somma di tutti i doppi prodotti".
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ESERCIZIO 10 ======================== -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <span class="exercise-number">Esercizio 10</span>
+    <span class="exercise-topic">Problema geometrico con polinomi</span>
+  </div>
+  <div class="exercise-body">
+    <div class="exercise-text">
+      In un rombo di lato $x$ la diagonale maggiore supera di 3 il doppio del lato, e la diagonale minore supera di 1 la metà del lato. Esprimi, in funzione di $x$, l'area del rombo e il perimetro del rettangolo avente come dimensioni le diagonali del rombo.
+    </div>
+    <div class="btn-group">
+      <button class="btn-solution" onclick="togglePanel('sol10')">✅ Soluzione</button>
+      <button class="btn-theory" onclick="togglePanel('th10')">📚 Approfondimento</button>
+    </div>
+
+    <div id="sol10" class="solution-panel">
+      <div class="step">
+        <div class="step-title">Passo 1: Esprimiamo le diagonali in funzione di $x$</div>
+        <div class="step-explain">
+          "La diagonale maggiore supera di 3 il doppio del lato":<br>
+          $d_1 = 2x + 3$<br><br>
+          "La diagonale minore supera di 1 la metà del lato":<br>
+          $d_2 = \dfrac{x}{2} + 1$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 2: Area del rombo</div>
+        <div class="step-explain">
+          Formula: $A = \dfrac{d_1 \cdot d_2}{2}$<br><br>
+          $A = \dfrac{(2x + 3)\left(\frac{x}{2} + 1\right)}{2}$<br><br>
+          Prima calcoliamo il prodotto:<br>
+          $(2x + 3)\left(\frac{x}{2} + 1\right) = 2x \cdot \frac{x}{2} + 2x \cdot 1 + 3 \cdot \frac{x}{2} + 3 \cdot 1$<br>
+          $= x^2 + 2x + \frac{3x}{2} + 3$<br>
+          $= x^2 + \frac{4x}{2} + \frac{3x}{2} + 3$<br>
+          $= x^2 + \frac{7x}{2} + 3$<br><br>
+          Quindi: $A = \dfrac{x^2 + \frac{7x}{2} + 3}{2} = \dfrac{x^2}{2} + \dfrac{7x}{4} + \dfrac{3}{2}$
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Passo 3: Perimetro del rettangolo con dimensioni $d_1$ e $d_2$</div>
+        <div class="step-explain">
+          $P = 2(d_1 + d_2) = 2\left(2x + 3 + \frac{x}{2} + 1\right)$<br>
+          $= 2\left(\frac{4x}{2} + \frac{x}{2} + 4\right)$<br>
+          $= 2\left(\frac{5x}{2} + 4\right)$<br>
+          $= 5x + 8$
+        </div>
+      </div>
+      <div class="result-box">
+        Area del rombo: $A = \dfrac{x^2}{2} + \dfrac{7x}{4} + \dfrac{3}{2}$<br><br>
+        Perimetro del rettangolo: $P = 5x + 8$
+      </div>
+      <div class="error-box">
+        <strong>⚠️ Errori comuni:</strong><br>
+        • Tradurre male il testo: "supera di 3 il doppio del lato" significa $2x + 3$, non $2(x+3)$!<br>
+        • Dimenticare di dividere per 2 nell'area del rombo.<br>
+        • Errori nelle frazioni durante la moltiplicazione dei polinomi.
+      </div>
+    </div>
+
+    <div id="th10" class="theory-panel">
+      <div class="theory-section">
+        <div class="theory-title">📌 Formule del rombo</div>
+        <div class="formula-box">
+          Area $= \dfrac{d_1 \cdot d_2}{2}$ &nbsp;&nbsp;&nbsp;&nbsp; Perimetro $= 4 \ell$
+        </div>
+        dove $d_1, d_2$ sono le diagonali e $\ell$ è il lato.
+      </div>
+      <div class="theory-section">
+        <div class="theory-title">📌 Tradurre il testo in espressioni algebriche</div>
+        <table class="properties">
+          <tr><th>Frase</th><th>Espressione</th></tr>
+          <tr><td>"supera di $k$"</td><td>$+ k$</td></tr>
+          <tr><td>"il doppio di $x$"</td><td>$2x$</td></tr>
+          <tr><td>"la metà di $x$"</td><td>$\frac{x}{2}$</td></tr>
+          <tr><td>"supera di 3 il doppio di $x$"</td><td>$2x + 3$</td></tr>
+          <tr><td>"è inferiore di 2 al triplo di $x$"</td><td>$3x - 2$</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div> <!-- CHIUSURA tab-esercizi -->
+
+
+<!-- ============================================================ -->
+<!-- TAB 2: SCHEMA RIASSUNTIVO DELLA TEORIA -->
+<!-- ============================================================ -->
+<div id="tab-teoria" class="tab-content">
+
+<div style="text-align:center; margin-bottom:25px;">
+  <h2 style="color:#8e44ad;">📖 Schema Riassuntivo di Teoria</h2>
+  <p style="color:#666;">Clicca su ogni sezione per espanderla. Studia gli esempi con attenzione!</p>
+</div>
+
+<!-- TEORIA 1: Insiemi numerici -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc1')">
+    1. Insiemi numerici: $\mathbb{N}, \mathbb{Z}, \mathbb{Q}$
+    <span>▼</span>
+  </div>
+  <div id="tc1" class="theory-card-body">
+    <strong>$\mathbb{N}$</strong> = numeri naturali: $\{0, 1, 2, 3, \ldots\}$<br><br>
+    <strong>$\mathbb{Z}$</strong> = numeri interi: $\{\ldots, -3, -2, -1, 0, 1, 2, 3, \ldots\}$<br><br>
+    <strong>$\mathbb{Q}$</strong> = numeri razionali: tutti i numeri esprimibili come $\frac{a}{b}$ con $a \in \mathbb{Z}$, $b \in \mathbb{Z}$, $b \neq 0$.<br>
+    Include: decimali finiti, periodici semplici, periodici misti.<br><br>
+    <strong>Relazione:</strong> $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q}$
+
+    <div class="example-box">
+      <strong>Esempi:</strong><br>
+      • $5 \in \mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$ (è anche $\frac{5}{1}$)<br>
+      • $-3 \in \mathbb{Z}$, $\mathbb{Q}$, ma $\notin \mathbb{N}$<br>
+      • $\frac{2}{3} \in \mathbb{Q}$, ma $\notin \mathbb{Z}$ né $\mathbb{N}$
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA 2: Frazioni e operazioni -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc2')">
+    2. Frazioni: operazioni e frazioni generatrici
+    <span>▼</span>
+  </div>
+  <div id="tc2" class="theory-card-body">
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Operazioni con le frazioni</h4>
+    
+    <div class="formula-box">
+      <strong>Addizione/Sottrazione:</strong><br>
+      $\dfrac{a}{b} \pm \dfrac{c}{d} = \dfrac{a \cdot d \pm c \cdot b}{b \cdot d}$ &nbsp; (oppure si usa il mcm dei denominatori)
+    </div>
+    
+    <div class="formula-box">
+      <strong>Moltiplicazione:</strong> $\dfrac{a}{b} \cdot \dfrac{c}{d} = \dfrac{a \cdot c}{b \cdot d}$
+    </div>
+    
+    <div class="formula-box">
+      <strong>Divisione:</strong> $\dfrac{a}{b} : \dfrac{c}{d} = \dfrac{a}{b} \cdot \dfrac{d}{c}$
+    </div>
+    
+    <div class="example-box">
+      <strong>Esempio:</strong> $\frac{2}{3} + \frac{1}{4} = \frac{8}{12} + \frac{3}{12} = \frac{11}{12}$<br>
+      $\frac{2}{3} \cdot \frac{5}{7} = \frac{10}{21}$<br>
+      $\frac{2}{3} : \frac{4}{5} = \frac{2}{3} \cdot \frac{5}{4} = \frac{10}{12} = \frac{5}{6}$
+    </div>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Frazioni generatrici di numeri decimali</h4>
+    
+    <table class="properties">
+      <tr><th>Tipo</th><th>Regola</th><th>Esempio</th></tr>
+      <tr>
+        <td>Decimale finito</td>
+        <td>Numeratore = numero senza virgola<br>Denominatore = $10^n$ ($n$ = cifre decimali)</td>
+        <td>$0{,}75 = \frac{75}{100} = \frac{3}{4}$</td>
+      </tr>
+      <tr>
+        <td>Periodico semplice</td>
+        <td>Numeratore = numero senza virgola − parte intera<br>Denominatore = tanti 9 quante cifre del periodo</td>
+        <td>$0{,}\overline{3} = \frac{3}{9} = \frac{1}{3}$<br>$1{,}\overline{27} = \frac{127-1}{99} = \frac{126}{99} = \frac{14}{11}$</td>
+      </tr>
+      <tr>
+        <td>Periodico misto</td>
+        <td>Num. = tutto senza virgola − parte senza periodo<br>Den. = tanti 9 quante cifre del periodo + tanti 0 quante cifre antiperiodo</td>
+        <td>$0{,}8\overline{3} = \frac{83-8}{90} = \frac{75}{90} = \frac{5}{6}$</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- TEORIA 3: Potenze -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc3')">
+    3. Potenze: proprietà complete
+    <span>▼</span>
+  </div>
+  <div id="tc3" class="theory-card-body">
+    <table class="properties">
+      <tr><th>Proprietà</th><th>Formula</th><th>Esempio numerico</th></tr>
+      <tr><td>Prodotto stessa base</td><td>$a^m \cdot a^n = a^{m+n}$</td><td>$2^3 \cdot 2^4 = 2^7 = 128$</td></tr>
+      <tr><td>Quoziente stessa base</td><td>$a^m : a^n = a^{m-n}$</td><td>$5^6 : 5^2 = 5^4 = 625$</td></tr>
+      <tr><td>Potenza di potenza</td><td>$(a^m)^n = a^{m \cdot n}$</td><td>$(3^2)^3 = 3^6 = 729$</td></tr>
+      <tr><td>Prodotto stesso esponente</td><td>$a^n \cdot b^n = (ab)^n$</td><td>$2^3 \cdot 5^3 = 10^3 = 1000$</td></tr>
+      <tr><td>Quoziente stesso esponente</td><td>$a^n : b^n = (a:b)^n$</td><td>$6^2 : 3^2 = 2^2 = 4$</td></tr>
+      <tr><td>Esponente zero</td><td>$a^0 = 1\;(a \neq 0)$</td><td>$7^0 = 1$</td></tr>
+      <tr><td>Esponente negativo</td><td>$a^{-n} = \frac{1}{a^n}$</td><td>$2^{-3} = \frac{1}{8}$</td></tr>
+      <tr><td>Fraz. con esp. negativo</td><td>$\left(\frac{a}{b}\right)^{-n} = \left(\frac{b}{a}\right)^{n}$</td><td>$\left(\frac{2}{3}\right)^{-2} = \frac{9}{4}$</td></tr>
+    </table>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Segno delle potenze con base negativa</h4>
+    <div class="formula-box">
+      $(-a)^n = \begin{cases} +a^n & \text{se } n \text{ è pari} \\ -a^n & \text{se } n \text{ è dispari}\end{cases}$
+    </div>
+    <div class="example-box">
+      <strong>Esempi:</strong> $(-2)^4 = +16$, $(-2)^3 = -8$, $(-2)^0 = 1$
+    </div>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">⚠️ Attenzione alla differenza!</h4>
+    <div class="example-box">
+      $-2^4 = -(2^4) = -16$ &nbsp; (il meno NON è nella base)<br>
+      $(-2)^4 = +16$ &nbsp; (il meno È nella base)
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA 4: Percentuali -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc4')">
+    4. Percentuali
+    <span>▼</span>
+  </div>
+  <div id="tc4" class="theory-card-body">
+    <div class="formula-box">
+      $\text{Percentuale} = \dfrac{\text{Parte}}{\text{Totale}} \times 100$
+    </div>
+    <div class="formula-box">
+      $\text{Parte} = \dfrac{\text{Percentuale} \times \text{Totale}}{100}$ &nbsp;&nbsp;&nbsp; $\text{Totale} = \dfrac{\text{Parte} \times 100}{\text{Percentuale}}$
+    </div>
+    
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Sconto e aumento percentuale</h4>
+    <div class="formula-box">
+      $\text{Sconto \%} = \dfrac{\text{Prezzo originale} - \text{Prezzo scontato}}{\text{Prezzo originale}} \times 100$
+    </div>
+    <div class="example-box">
+      <strong>Esempio:</strong> Prezzo originale = €50, prezzo scontato = €35.<br>
+      Sconto = $\frac{50-35}{50} \times 100 = \frac{15}{50} \times 100 = 30\%$
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA 5: Problemi con frazioni -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc5')">
+    5. Problemi con le frazioni
+    <span>▼</span>
+  </div>
+  <div id="tc5" class="theory-card-body">
+    <div class="formula-box">
+      Se "$A$ è i $\frac{m}{n}$ di $B$" → $A = \frac{m}{n} \cdot B$ → $B = A \cdot \frac{n}{m}$
+    </div>
+    <div class="example-box">
+      <strong>Esempio:</strong> "18 è i $\frac{3}{5}$ di quale numero?"<br>
+      $18 = \frac{3}{5} \cdot x$ → $x = 18 \cdot \frac{5}{3} = 30$<br>
+      <strong>Verifica:</strong> $\frac{3}{5} \cdot 30 = 18$ ✓
+    </div>
+    <div style="margin-top:10px;">
+      <strong>Strategia per problemi a catena:</strong><br>
+      Se "A è una fraz. di B" e "B è una fraz. di C", risolvi prima B, poi C (procedendo un passo alla volta).
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA 6: Insiemi -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc6')">
+    6. Teoria degli insiemi
+    <span>▼</span>
+  </div>
+  <div id="tc6" class="theory-card-body">
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Operazioni tra insiemi</h4>
+    <table class="properties">
+      <tr><th>Operazione</th><th>Simbolo</th><th>Significato</th></tr>
+      <tr><td>Unione</td><td>$A \cup B$</td><td>Elementi che stanno in $A$ <strong>oppure</strong> in $B$ (o entrambi)</td></tr>
+      <tr><td>Intersezione</td><td>$A \cap B$</td><td>Elementi che stanno sia in $A$ <strong>sia</strong> in $B$</td></tr>
+      <tr><td>Differenza</td><td>$A \setminus B$</td><td>Elementi in $A$ ma <strong>non</strong> in $B$</td></tr>
+      <tr><td>Complementare</td><td>$\overline{A}$</td><td>Elementi dell'universo che <strong>non</strong> sono in $A$</td></tr>
+      <tr><td>Inclusione</td><td>$A \subseteq B$</td><td>Tutti gli elementi di $A$ stanno anche in $B$</td></tr>
+    </table>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Diagrammi di Venn: 3 insiemi</h4>
+    Con tre insiemi ci sono <strong>8 regioni</strong>. Per risolvere problemi:<br>
+    <ol style="margin-left:20px;">
+      <li>Parti dall'intersezione di tutti e tre ($A \cap B \cap C$)</li>
+      <li>Poi completa le intersezioni a due a due</li>
+      <li>Poi le regioni "solo A", "solo B", "solo C"</li>
+      <li>Infine il complemento (fuori da tutti)</li>
+    </ol>
+
+    <div class="formula-box">
+      $|A \cup B| = |A| + |B| - |A \cap B|$<br><br>
+      $|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |A \cap B \cap C|$
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA 7: Monomi -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc7')">
+    7. Monomi: definizione e operazioni
+    <span>▼</span>
+  </div>
+  <div id="tc7" class="theory-card-body">
+    <strong>Definizione:</strong> Un monomio è un'espressione algebrica formata dal prodotto di un coefficiente numerico e una parte letterale con esponenti naturali.<br>
+    Esempio: $-3x^2y^3$ (coefficiente = $-3$, parte letterale = $x^2y^3$, grado = 5).<br><br>
+
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Monomi simili</h4>
+    Due monomi sono <strong>simili</strong> se hanno la stessa parte letterale (stesse lettere con stessi esponenti).<br>
+    Solo i monomi simili si possono sommare/sottrarre.<br><br>
+
+    <table class="properties">
+      <tr><th>Operazione</th><th>Regola</th><th>Esempio</th></tr>
+      <tr><td>Somma</td><td>Solo tra simili: si sommano i coefficienti</td><td>$3x^2 + 5x^2 = 8x^2$</td></tr>
+      <tr><td>Prodotto</td><td>Si moltiplicano coeff. e si sommano esponenti stessa lettera</td><td>$2x^3 \cdot 4x^2 = 8x^5$</td></tr>
+      <tr><td>Quoziente</td><td>Si dividono coeff. e si sottraggono esponenti</td><td>$6x^5 : 2x^2 = 3x^3$</td></tr>
+      <tr><td>Potenza</td><td>Coeff. elevato a $n$, esponenti moltiplicati per $n$</td><td>$(2x^3)^2 = 4x^6$</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TEORIA 8: Polinomi -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc8')">
+    8. Polinomi e operazioni
+    <span>▼</span>
+  </div>
+  <div id="tc8" class="theory-card-body">
+    <strong>Definizione:</strong> Un polinomio è una somma algebrica di monomi.<br>
+    Esempio: $3x^2 - 2x + 1$ (trinomio di grado 2).<br><br>
+
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Somma di polinomi</h4>
+    Si sommano i monomi simili.<br><br>
+
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Prodotto monomio × polinomio</h4>
+    <div class="formula-box">
+      $a(b + c + d) = ab + ac + ad$
+    </div>
+
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Prodotto polinomio × polinomio</h4>
+    Ogni termine del primo si moltiplica per ogni termine del secondo, poi si sommano i simili.
+    <div class="example-box">
+      <strong>Esempio:</strong> $(2x + 1)(x - 3) = 2x^2 - 6x + x - 3 = 2x^2 - 5x - 3$
+    </div>
+  </div>
+</div>
+
+<!-- TEORIA 9: Prodotti notevoli -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc9')">
+    9. Prodotti notevoli
+    <span>▼</span>
+  </div>
+  <div id="tc9" class="theory-card-body">
+    <h4 style="color:#8e44ad; margin-bottom:8px;">Quadrato di un binomio</h4>
+    <div class="formula-box">
+      $(A + B)^2 = A^2 + 2AB + B^2$<br>
+      $(A - B)^2 = A^2 - 2AB + B^2$
+    </div>
+    <div class="example-box">
+      $(3x + 2)^2 = 9x^2 + 12x + 4$<br>
+      $(x - 5)^2 = x^2 - 10x + 25$
+    </div>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Somma per differenza</h4>
+    <div class="formula-box">
+      $(A + B)(A - B) = A^2 - B^2$
+    </div>
+    <div class="example-box">
+      $(x + 7)(x - 7) = x^2 - 49$<br>
+      $(2a + 3b)(2a - 3b) = 4a^2 - 9b^2$
+    </div>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Cubo di un binomio</h4>
+    <div class="formula-box">
+      $(A + B)^3 = A^3 + 3A^2B + 3AB^2 + B^3$<br>
+      $(A - B)^3 = A^3 - 3A^2B + 3AB^2 - B^3$
+    </div>
+    <div class="example-box">
+      $(x + 2)^3 = x^3 + 6x^2 + 12x + 8$<br>
+      $(a - 1)^3 = a^3 - 3a^2 + 3a - 1$
+    </div>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Quadrato di un trinomio</h4>
+    <div class="formula-box">
+      $(A + B + C)^2 = A^2 + B^2 + C^2 + 2AB + 2AC + 2BC$
+    </div>
+    <div class="example-box">
+      $(x + y + 1)^2 = x^2 + y^2 + 1 + 2xy + 2x + 2y$
+    </div>
+
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Triangolo di Tartaglia</h4>
+    Utile per ricordare i coefficienti:<br>
+    <pre style="font-family: monospace; margin:10px 0; background:#f9f9f9; padding:10px; border-radius:8px; text-align:center;">
+Esponente 0:          1
+Esponente 1:        1   1
+Esponente 2:      1   2   1
+Esponente 3:    1   3   3   1
+Esponente 4:  1   4   6   4   1
+    </pre>
+  </div>
+</div>
+
+<!-- TEORIA 10: Formule di geometria -->
+<div class="theory-card">
+  <div class="theory-card-header" onclick="toggleTheoryCard('tc10')">
+    10. Formule geometriche utili e traduzione dei problemi
+    <span>▼</span>
+  </div>
+  <div id="tc10" class="theory-card-body">
+    <table class="properties">
+      <tr><th>Figura</th><th>Area</th><th>Perimetro</th></tr>
+      <tr><td>Rettangolo ($b \times h$)</td><td>$A = b \cdot h$</td><td>$P = 2(b+h)$</td></tr>
+      <tr><td>Quadrato (lato $\ell$)</td><td>$A = \ell^2$</td><td>$P = 4\ell$</td></tr>
+      <tr><td>Triangolo (base $b$, altezza $h$)</td><td>$A = \frac{b \cdot h}{2}$</td><td>$P = $ somma dei lati</td></tr>
+      <tr><td>Rombo (diag. $d_1, d_2$)</td><td>$A = \frac{d_1 \cdot d_2}{2}$</td><td>$P = 4\ell$</td></tr>
+      <tr><td>Trapezio (basi $B, b$, altezza $h$)</td><td>$A = \frac{(B+b) \cdot h}{2}$</td><td>$P = $ somma dei lati</td></tr>
+    </table>
+    
+    <h4 style="color:#8e44ad; margin:15px 0 8px;">Tradurre le frasi in algebra</h4>
+    <table class="properties">
+      <tr><th>Frase nel testo</th><th>Traduzione</th></tr>
+      <tr><td>"il doppio di $x$"</td><td>$2x$</td></tr>
+      <tr><td>"la metà di $x$"</td><td>$\frac{x}{2}$</td></tr>
+      <tr><td>"$x$ aumentato di $5$"</td><td>$x + 5$</td></tr>
+      <tr><td>"$x$ diminuito di $3$"</td><td>$x - 3$</td></tr>
+      <tr><td>"supera di $k$ il triplo di $x$"</td><td>$3x + k$</td></tr>
+      <tr><td>"è inferiore di $2$ al quadruplo di $x$"</td><td>$4x - 2$</td></tr>
+      <tr><td>"il consecutivo di $n$"</td><td>$n + 1$</td></tr>
+    </table>
+  </div>
+</div>
+
+</div> <!-- fine tab-teoria -->
+<!-- ============================================================ -->
+<!-- TAB 3: ESERCIZI INTERATTIVI -->
+<!-- ============================================================ -->
+<div id="tab-interattivi" class="tab-content">
+
+<div style="text-align:center; margin-bottom:25px;">
+  <h2 style="color:#e67e22;">🎯 Esercizi Interattivi per l'Autovalutazione</h2>
+  <p style="color:#666;">Prova a risolvere questi esercizi (simili a quelli della verifica), poi verifica la risposta!</p>
+</div>
+
+<div class="score-panel" id="scorePanel">
+  Punteggio: <span id="scoreValue">0</span> / <span id="scoreTotal">10</span> &nbsp;&nbsp; 🏆
+</div>
+
+<!-- ===== INTERATTIVO 1 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 1 — Potenze (base intera)</div>
+  <div class="interactive-body">
+    <p>Semplifica usando le proprietà delle potenze:</p>
+    <p>$(3^4 \cdot 3^2)^2 : (3^5 : 3^2)^3 \cdot (3^7)^0$</p>
+    <p>Scrivi il risultato come potenza di 3 (es: <code>3^5</code>):</p>
+    <input type="text" class="answer-input" id="int1" placeholder="Es: 3^5">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int1', '3^3', 'fb1')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans1')">Mostra soluzione</button>
+    <div id="fb1" class="feedback"></div>
+    <div id="ans1" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $3^4 \cdot 3^2 = 3^6$ → $(3^6)^2 = 3^{12}$<br>
+      $3^5 : 3^2 = 3^3$ → $(3^3)^3 = 3^9$<br>
+      $(3^7)^0 = 1$<br>
+      $3^{12} : 3^9 \cdot 1 = 3^3 = 27$<br>
+      <strong>Risultato: $3^3$</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 2 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 2 — Potenze con basi negative</div>
+  <div class="interactive-body">
+    <p>Calcola:</p>
+    <p>$[-(4^2)^2 : (-2)^4] \cdot [(-3)^2 \cdot (-3)^3 : (-3)^4]$</p>
+    <p>Scrivi il risultato numerico (un numero intero):</p>
+    <input type="text" class="answer-input" id="int2" placeholder="Es: -12">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int2', '48', 'fb2')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans2')">Mostra soluzione</button>
+    <div id="fb2" class="feedback"></div>
+    <div id="ans2" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $(4^2)^2 = 4^4 = 256$. Con il meno davanti: $-256$.<br>
+      $(-2)^4 = 16$ (pari → positivo).<br>
+      $-256 : 16 = -16$<br><br>
+      $(-3)^2 \cdot (-3)^3 = (-3)^5 = -243$<br>
+      $(-3)^4 = 81$<br>
+      $-243 : 81 = -3$<br><br>
+      $(-16) \cdot (-3) = +48$<br>
+      <strong>Risultato: $48$</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 3 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 3 — Potenze con frazioni</div>
+  <div class="interactive-body">
+    <p>Semplifica:</p>
+    <p>$\left[\left(\dfrac{3}{4}\right)^3 : \left(\dfrac{3}{4}\right)^{-2}\right]^{-1} \cdot \left(\dfrac{4}{3}\right)^{-3}$</p>
+    <p>Scrivi il risultato come frazione ridotta (es: <code>27/64</code>):</p>
+    <input type="text" class="answer-input" id="int3" placeholder="Es: 27/64">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int3', '64/2187', 'fb3')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans3')">Mostra soluzione</button>
+    <div id="fb3" class="feedback"></div>
+        <div id="ans3" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $\left(\frac{3}{4}\right)^3 : \left(\frac{3}{4}\right)^{-2} = \left(\frac{3}{4}\right)^{3-(-2)} = \left(\frac{3}{4}\right)^5$<br><br>
+      $\left[\left(\frac{3}{4}\right)^5\right]^{-1} = \left(\frac{3}{4}\right)^{-5} = \left(\frac{4}{3}\right)^5$<br><br>
+      $\left(\frac{4}{3}\right)^{-3} = \left(\frac{3}{4}\right)^3$<br><br>
+      $\left(\frac{4}{3}\right)^5 \cdot \left(\frac{3}{4}\right)^3 = \frac{4^5}{3^5} \cdot \frac{3^3}{4^3} = \frac{4^2}{3^2} = \frac{16}{9}$<br><br>
+      <strong>Risultato: $\dfrac{16}{9}$</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 4 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 4 — Frazioni generatrici</div>
+  <div class="interactive-body">
+    <p>Trasforma in frazione generatrice e calcola:</p>
+    <p>$0{,}\overline{6} + 0{,}2\overline{5} - 0{,}75$</p>
+    <p>Scrivi il risultato come frazione ridotta (es: <code>1/6</code>):</p>
+    <input type="text" class="answer-input" id="int4" placeholder="Es: 1/6">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int4', '5/36', 'fb4')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans4')">Mostra soluzione</button>
+    <div id="fb4" class="feedback"></div>
+        <div id="ans4" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $0{,}\overline{6} = \frac{6}{9} = \frac{2}{3}$<br>
+      $0{,}2\overline{5} = \frac{25-2}{90} = \frac{23}{90}$<br>
+      $0{,}75 = \frac{75}{100} = \frac{3}{4}$<br><br>
+      mcm$(3, 90, 4) = 180$<br>
+      $\frac{2}{3} = \frac{120}{180}$, &nbsp; $\frac{23}{90} = \frac{46}{180}$, &nbsp; $\frac{3}{4} = \frac{135}{180}$<br><br>
+      $\frac{120 + 46 - 135}{180} = \frac{31}{180}$<br><br>
+      <strong>Risultato: $\dfrac{31}{180}$</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 5 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 5 — Problema con le percentuali</div>
+  <div class="interactive-body">
+    <p>Un paio di scarpe costava €80 ed è stato scontato a €60. Quale percentuale di sconto è stata applicata?</p>
+    <input type="text" class="answer-input" id="int5" placeholder="Es: 25">
+    <span style="font-size: 1.1em; margin-left: 5px;">%</span>
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int5', '25', 'fb5')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans5')">Mostra soluzione</button>
+    <div id="fb5" class="feedback"></div>
+    <div id="ans5" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      Sconto = €80 − €60 = €20<br>
+      $\frac{20}{80} \times 100 = 25\%$<br>
+      <strong>Risultato: $25\%$</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 6 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 6 — Problema con le frazioni</div>
+  <div class="interactive-body">
+    <p>Marco ha 24 anni, cioè i $\frac{4}{9}$ dell'età di suo zio. Quanti anni ha lo zio?</p>
+    <input type="text" class="answer-input" id="int6" placeholder="Es: 45">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int6', '54', 'fb6')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans6')">Mostra soluzione</button>
+    <div id="fb6" class="feedback"></div>
+    <div id="ans6" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $24 = \frac{4}{9} \cdot x$ → $x = 24 \cdot \frac{9}{4} = \frac{216}{4} = 54$ anni<br>
+      <strong>Verifica:</strong> $\frac{4}{9} \cdot 54 = 24$ ✓
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 7 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 7 — Problema con gli insiemi</div>
+  <div class="interactive-body">
+    <p>In una classe di 30 studenti: 18 studiano inglese, 14 studiano francese, 6 studiano entrambe le lingue, e il resto non studia né inglese né francese.</p>
+    <p>Quanti studenti non studiano nessuna lingua?</p>
+    <input type="text" class="answer-input" id="int7" placeholder="Es: 5">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int7', '4', 'fb7')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans7')">Mostra soluzione</button>
+    <div id="fb7" class="feedback"></div>
+    <div id="ans7" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $|I \cup F| = |I| + |F| - |I \cap F| = 18 + 14 - 6 = 26$<br>
+      Fuori da entrambi: $30 - 26 = 4$<br>
+      <strong>Risultato: $4$ studenti</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 8 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 8 — Operazioni con monomi</div>
+  <div class="interactive-body">
+    <p>Calcola e semplifica:</p>
+    <p>$(-3a^2b) \cdot (2ab^3) + (12a^3b^4) : (-2ab)$</p>
+    <p>Scrivi il risultato (es: <code>-12a^3b^4</code>):</p>
+    <input type="text" class="answer-input" id="int8" placeholder="Es: -12a^3b^4">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int8', '-12a^3b^4', 'fb8')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans8')">Mostra soluzione</button>
+    <div id="fb8" class="feedback"></div>
+    <div id="ans8" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $(-3a^2b)(2ab^3) = -6a^3b^4$<br>
+      $(12a^3b^4) : (-2ab) = -6a^2b^3$<br>
+      $-6a^3b^4 + (-6a^2b^3) = -6a^3b^4 - 6a^2b^3$<br><br>
+      Questi <strong>non sono monomi simili</strong> (parti letterali diverse), quindi il risultato è un polinomio:<br>
+      <strong>Risultato: $-6a^3b^4 - 6a^2b^3$</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 9 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 9 — Prodotti notevoli (scelta multipla)</div>
+  <div class="interactive-body">
+    <p>Qual è lo sviluppo corretto di $(2x - 3)^2$?</p>
+    <div class="multichoice">
+      <label><input type="radio" name="q9" value="a"> $4x^2 - 9$</label>
+      <label><input type="radio" name="q9" value="b"> $4x^2 - 6x + 9$</label>
+      <label><input type="radio" name="q9" value="c"> $4x^2 - 12x + 9$</label>
+      <label><input type="radio" name="q9" value="d"> $4x^2 + 12x + 9$</label>
+    </div>
+    <button class="btn-check" onclick="checkMulti('q9', 'c', 'fb9')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans9')">Mostra soluzione</button>
+    <div id="fb9" class="feedback"></div>
+    <div id="ans9" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $(2x - 3)^2 = (2x)^2 - 2 \cdot (2x) \cdot 3 + 3^2 = 4x^2 - 12x + 9$<br>
+      <strong>Risposta corretta: C</strong><br><br>
+      ⚠️ La risposta A ($4x^2 - 9$) è il risultato di $(2x+3)(2x-3)$, cioè somma per differenza, NON il quadrato!<br>
+      ⚠️ La risposta B dimentica il coefficiente $2$ nel doppio prodotto.
+    </div>
+  </div>
+</div>
+
+<!-- ===== INTERATTIVO 10 ===== -->
+<div class="interactive-card">
+  <div class="interactive-header">Esercizio Interattivo 10 — Prodotti notevoli (sviluppo completo)</div>
+  <div class="interactive-body">
+    <p>Sviluppa e semplifica:</p>
+    <p>$(x + 3)(x - 3) - (x - 1)^2 + 2x$</p>
+    <p>Scrivi il risultato (es: <code>3x^2+2x-1</code>):</p>
+    <input type="text" class="answer-input" id="int10" placeholder="Es: 3x^2+2x-1">
+    <br>
+    <button class="btn-check" onclick="checkAnswer('int10', '-8', 'fb10')">Verifica</button>
+    <button class="btn-show-answer" onclick="showAnswer('ans10')">Mostra soluzione</button>
+    <div id="fb10" class="feedback"></div>
+        <div id="ans10" class="hidden-answer">
+      <strong>Soluzione:</strong><br>
+      $(x+3)(x-3) = x^2 - 9$ &nbsp; (somma per differenza)<br>
+      $(x-1)^2 = x^2 - 2x + 1$ &nbsp; (quadrato di binomio)<br><br>
+      $x^2 - 9 - (x^2 - 2x + 1) + 2x$<br>
+      $= x^2 - 9 - x^2 + 2x - 1 + 2x$<br>
+      $= 4x - 10$<br><br>
+      <strong>Risultato: $4x - 10$</strong>
+    </div>
+</div>
+
+<!-- ===== PULSANTE CALCOLO PUNTEGGIO ===== -->
+<div style="text-align:center; margin: 30px 0;">
+  <button class="btn-check" onclick="calculateScore()" style="font-size: 1.1em; padding: 14px 30px;">📊 Calcola il mio punteggio</button>
+</div>
+
+<div id="finalResult" style="display:none; margin: 20px 0;">
+  <div class="score-panel">
+    <div id="finalMessage" style="font-size: 1.3em;"></div>
+  </div>
+</div>
+
+</div> <!-- fine tab-interattivi -->
+
+
+<!-- ===== SCRIPT COMPLETO ===== -->
+<script>
+// Tab switching
+function openTab(evt, tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+  if (typeof MathJax !== 'undefined') MathJax.typesetPromise();
+}
+
+// Toggle solution/theory panels
+function togglePanel(id) {
+  const panel = document.getElementById(id);
+  panel.classList.toggle('show');
+  if (panel.classList.contains('show') && typeof MathJax !== 'undefined') {
+    MathJax.typesetPromise();
+  }
+}
+
+// Toggle theory cards
+function toggleTheoryCard(id) {
+  const body = document.getElementById(id);
+  body.classList.toggle('show');
+  if (body.classList.contains('show') && typeof MathJax !== 'undefined') {
+    MathJax.typesetPromise();
+  }
+}
+
+// Score tracking
+let correctAnswers = new Set();
+
+// Funzione di normalizzazione: rimuove spazi, converte in minuscolo,
+// gestisce varianti comuni di scrittura
+function normalize(str) {
+  return str
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '')       // rimuove tutti gli spazi
+    .replace(/\*/g, '')         // rimuove asterischi
+    .replace(/×/g, '')          // rimuove segno moltiplicazione
+    .replace(/\^/g, '^')        // normalizza apice
+    .replace(/,/g, '.')         // virgola → punto per decimali
+}
+
+// Ogni esercizio ha un array di risposte accettabili
+const acceptableAnswers = {
+  'int1':  ['3^3', '27'],
+  'int2':  ['48', '+48'],
+  'int3':  ['16/9'],
+  'int4':  ['31/180'],
+  'int5':  ['25', '25%'],
+  'int6':  ['54'],
+  'int7':  ['4'],
+  'int8':  ['-6a^3b^4-6a^2b^3', '-6a^3b^4+-6a^2b^3', '-6a^3b^4-6a^2b^3'],
+  'int10': ['4x-10', '4x-10'],
+};
+
+// Check text answer
+function checkAnswer(inputId, unused, feedbackId) {
+  const rawInput = document.getElementById(inputId).value;
+  const inputNorm = normalize(rawInput);
+  const fb = document.getElementById(feedbackId);
+
+  // Prendi le risposte accettabili per questo esercizio
+  const validAnswers = acceptableAnswers[inputId];
+
+  if (!validAnswers) {
+    // Fallback: se non c'è nell'elenco, confronto diretto
+    fb.className = 'feedback wrong';
+    fb.textContent = '⚠️ Errore di configurazione. Guarda la soluzione.';
+    return;
+  }
+
+  // Controlla se l'input corrisponde a una delle risposte accettabili
+  let isCorrect = false;
+  for (let ans of validAnswers) {
+    if (inputNorm === normalize(ans)) {
+      isCorrect = true;
+      break;
+    }
+  }
+
+  if (isCorrect) {
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ Corretto! Ottimo lavoro!';
+    correctAnswers.add(inputId);
+  } else {
+    fb.className = 'feedback wrong';
+    fb.innerHTML = '❌ Non è corretto. Riprova oppure clicca "Mostra soluzione".<br><small>Hai scritto: <code>' + rawInput + '</code></small>';
+    correctAnswers.delete(inputId);
+  }
+  updateScore();
+}
+
+// Check multiple choice
+function checkMulti(name, correct, feedbackId) {
+  const selected = document.querySelector(`input[name="${name}"]:checked`);
+  const fb = document.getElementById(feedbackId);
+
+  if (!selected) {
+    fb.className = 'feedback wrong';
+    fb.textContent = '⚠️ Seleziona una risposta!';
+    return;
+  }
+
+  if (selected.value === correct) {
+    fb.className = 'feedback correct';
+    fb.textContent = '✅ Corretto! Ottimo lavoro!';
+    correctAnswers.add(name);
+  } else {
+    fb.className = 'feedback wrong';
+    fb.textContent = '❌ Non è corretto. Riprova o guarda la soluzione.';
+    correctAnswers.delete(name);
+  }
+  updateScore();
+}
+
+// Show hidden answer
+function showAnswer(id) {
+  const ans = document.getElementById(id);
+  ans.classList.toggle('show');
+  if (ans.classList.contains('show') && typeof MathJax !== 'undefined') {
+    MathJax.typesetPromise();
+  }
+}
+
+// Update score display
+function updateScore() {
+  document.getElementById('scoreValue').textContent = correctAnswers.size;
+}
+
+// Calculate final score
+function calculateScore() {
+  const total = 10;
+  const score = correctAnswers.size;
+  const panel = document.getElementById('finalResult');
+  const msg = document.getElementById('finalMessage');
+
+  panel.style.display = 'block';
+
+  if (score >= 8) {
+    msg.innerHTML = `🎉 Hai totalizzato ${score}/${total}! Eccellente! Sei pronta per la verifica!`;
+  } else if (score >= 6) {
+    msg.innerHTML = `👍 Hai totalizzato ${score}/${total}. Buon lavoro! Ripassa ancora un po' gli argomenti dove hai sbagliato.`;
+  } else if (score >= 4) {
+    msg.innerHTML = `📚 Hai totalizzato ${score}/${total}. Devi ripassare ancora. Riguarda la teoria e riprova!`;
+  } else {
+    msg.innerHTML = `💪 Hai totalizzato ${score}/${total}. Non scoraggiarti! Studia bene la teoria nella seconda scheda e riprova.`;
+  }
+
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+
+</body>
+</html>
